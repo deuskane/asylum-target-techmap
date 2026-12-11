@@ -318,7 +318,7 @@ The testbench was validated with 52 RTL mutants of the generic cells (inverted o
 | Target | Toplevel | Description |
 |--------|----------|-------------|
 | `default` | | HDL fileset only (not a simulation) |
-| `sim_techmap` | `tb_techmap` | Build and elaboration only (`TESTS_LIST` empty), base of the scenario targets and of the list runs (`--TESTS_LIST=<a>,<b>`) |
+| `_sim_techmap` | `tb_techmap` | Build and elaboration only (`TESTS_LIST` empty, no check), base of the scenario targets and of the list runs (`--TESTS_LIST=<a>,<b>`) |
 | `sim_techmap_<name>` | `tb_techmap` | One target per scenario: `sim_techmap_cbufg`, `_cgate`, `_sync2dff`, `_sync2dffrn`, `_ibuf`, `_obuf`, `_iobuf` (1169 checks in all) |
 | `lint_generic` | `tb_dummy` | Analysis, elaboration and run of [sim/src/tb_dummy.vhd](sim/src/tb_dummy.vhd) |
 | `lint_ghdl` | `asylum.techmap_wrapper` | GHDL `-Wall` analysis and elaboration of [syn/techmap_wrapper.vhd](syn/techmap_wrapper.vhd) (every cell, every port on a top-level port) |
@@ -327,11 +327,12 @@ The testbench was validated with 52 RTL mutants of the generic cells (inverted o
 
 The wrapper generics `WITH_CGATE` and `WITH_IO_BUFFERS` remove `cgate` (latch) and the I/O buffers (tri-states); the other generics are the I/O buffer generics, as naturals (0 / 1) because a FuseSoC parameter value cannot contain a quote.
 
-Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-target-techmap/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`.
+Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-target-techmap/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`. Build-only targets start with `_`: they are not in the CI nor in `make nonreg_sim`, run them with `make _sim_<name>`.
 
 ```bash
 make help                       # variables, rules and targets
 make sim_techmap_cgate          # one scenario (log in log/)
+make _sim_techmap               # build and elaboration only (TESTS_LIST empty)
 make nonreg_sim                 # every sim_* target
 make nonreg_lint nonreg_syn     # lint and synthesis targets
 ```
